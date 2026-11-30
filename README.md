@@ -44,3 +44,18 @@ You want to add a packet to AoS? Great!
 
 First check whether a [chat command](commands.md) would do: it needs no
 dedicated packet, and every client can already send one.
+
+## Protocols
+* [0.75/0.76](protocol075.md)
+* [1.0 alpha](protocol100a1.md)
+* [Master server](protocolmaster.md)
+* [Ping](protocolping.md)
+
+## Other resources
+* [VXL file format](mapformat.md) &ndash; A description of the .vxl file
+  format, the format used for AoS maps.
+  ([original](http://silverspaceship.com/aosmap/aos_file_format.html))
+* [KVX file format](
+  https://web.archive.org/web/20100102023608/http://mystaddict.tlayeh.com/Computer%20Camp/Slab6/slab6.txt
+  ) &ndash; archived mirror of Slab6's readme, which contains the .kvx
+  file format, the format that the AoS model format is based on.
