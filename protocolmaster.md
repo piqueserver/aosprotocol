@@ -4,10 +4,10 @@ Supply 31 as `enet_host_connect`'s data argument.
 
 A few masterlists are avaiable, connect on port 32886:
 <ul>
-<li>`master.buildandshoot.com` (<em>de facto</em>, legacy masterlist; recommended)
-<li>`notaburner.mooo.com` (newer one; recommended)
-<li>`master1.aos.coffee` (less-used one)
-<li>`master2.aos.coffee` (less-used one with more downtime)
+<li>master.buildandshoot.com (<em>de facto</em>, legacy masterlist; recommended)
+<li>notaburner.mooo.com (newer one; recommended)
+<li>master1.aos.coffee (less-used one)
+<li>master2.aos.coffee (less-used one with more downtime)
 </ul>
 
 ## Major update
