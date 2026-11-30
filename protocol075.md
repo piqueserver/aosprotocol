@@ -1,4 +1,4 @@
-Please see <a href =
+<p>Please see <a href =
 https://notaburner.mooo.com/masterlistarchive/clidoc_latest.html
 >the latest version of the AoS 0.75.015 Canon Client Doc</a>
 for the base Ace of Spades 0.75 protocol. For 0.76, see PySnip's
