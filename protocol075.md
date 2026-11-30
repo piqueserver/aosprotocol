@@ -19,7 +19,7 @@ The table below is the registry of the extension IDs registered so far.
 
 | ID   | Name                                                 | Description                                                      |
 |------|------------------------------------------------------|------------------------------------------------------------------|
-| 0x00 | [Player Properties](extensions/player-properties.md) | Sends additional player attributes from the server to the client |
+| 0x00 | Player Properties (see clidoc)                       | Sets a player's score and stocks                                 |
 | 0x20 | [Damage Markers](extensions/damage-markers.md)       | Tells the client how much damage a hit did and who took it       |
 | 0x30 | [Teamplay](extensions/teamplay.md)                   | The features a team needs to play together                       |
 | 0x31 | [Pie Menu](extensions/pie-menu.md)                   | The server defines the client's radial quick menu                |
