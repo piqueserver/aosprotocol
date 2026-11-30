@@ -8,12 +8,9 @@ in this folder, and the registry of ids lives in the
 
 ## ExtInfo Packet
 
-| ----------: | ------------------ |
-| Packet ID   | 60                 |
-| Total size: | `2+2*length`       |
-
 | Field name | Field type   | Notes                        |
 | ---------- | ------------ | ---------------------------- |
+| Packet ID  | UByte        | Always `0x3c`.               |
 | length     | UByte        | `length` entries will follow |
 | entries    | ExtInfoEntry | see below                    |
 
