@@ -55,16 +55,16 @@ Spans are stored sorted from top to bottom *(from z=0 to z=63)*.
 
 Each span is stored as the following sequence of bytes:
 
-| byte offset | name | meaning                                                                      |
-| ----------: | :--: | ---------------------------------------------------------------------------- |
-| `0`           | N    | length of span data (`N*4` bytes including span header)                        |
-| `1`           | S    | starting height of top colored run                                           |
-| `2`           | E    | ending height of top colored run (length is `E-S+1`)                           |
-| `3`           | A    | starting height of air run (first span ignores value and assumes A=0)        |
-| `4 + i*4`     | b    | blue color for colored voxel #i                                              |
-| `5 + i*4`     | g    | green color for colored voxel #i                                             |
-| `6 + i*4`     | r    | red color for colored voxel #i                                               |
-| `7 + i*4`     | a    | alpha channel for colored voxel #i, actually used for shading in unknown way |
+| byte offset   | name | meaning                                                               |
+| ------------- | :--: | --------------------------------------------------------------------- |
+| `0`           | N    | length of span data (`N*4` bytes including span header)               |
+| `1`           | S    | starting height of top colored run                                    |
+| `2`           | E    | ending height of top colored run (length is `E-S+1`)                  |
+| `3`           | A    | starting height of air run (first span ignores value and assumes A=0) |
+| `4 + i*4`     | b    | blue channel for colored voxel #i                                     |
+| `5 + i*4`     | g    | green channel                                                         |
+| `6 + i*4`     | r    | red channel                                                           |
+| `7 + i*4`     | a    | shadow                                                                |
 
 Colors of both the top run and bottom run are stored in the array. i goes from 0 to N-1, first encoding the top colors, and then encoding the bottom colors. The voxel heights for the bottom colors are implied by the starting height of the air run of the next span; they appear just above the air.
 
