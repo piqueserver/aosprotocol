@@ -9,19 +9,31 @@
 This document describes the format of the Ace of Spades version 1 map file.
 
 #### Issues
-The map file appears to be a binary dump of the memory format of the voxel storage of the voxlap engine.
+The map file appears to be a binary dump of the memory format of the voxel
+storage of the voxlap engine.
 
-It is unclear what happens if you don't obey the "surface" voxel rule, i.e. supply colors for voxels which are hidden. They may work correctly, or they might break the voxlap engine since it loads the data unaltered. I haven't checked.
+It is unclear what happens if you don't obey the "surface" voxel rule, i.e.
+supply colors for voxels which are hidden. They may work correctly, or they
+might break the voxlap engine since it loads the data unaltered. I
+haven't checked.
 
-Similarly, I don't know what would happen if you stored data out of order or tried to encode 0-length top color runs.
+Similarly, I don't know what would happen if you stored data out of order or
+tried to encode 0-length top color runs.
 
 #### Map structure and motivation
 
-The AoS map consists of a 2D array of "columns" of voxels. The 2D array is `width * height` in size; in the current file format width and height are both `512`.
+The AoS map consists of a 2D array of "columns" of voxels. The 2D array is
+`width * height` in size; in the current file format width and height are
+both `512`.
 
 Each voxel column is stored independently of every other column.
 
-AoS distinguishes between three kinds of voxels: open voxels (which represent air), solid voxels (which represent solid space, but which aren't visible), and colored voxels (which represent solid blocks which are visible, and so must be drawn as some particular color). Colored voxels are also called "surface voxels", because to be visible they must be exposed to air on at least one side, that is, they represent the "surface" of the object.
+AoS distinguishes between three kinds of voxels: open voxels (which represent
+air), solid voxels (which represent solid space, but which aren't visible),
+and colored voxels (which represent solid blocks which are visible, and so
+must be drawn as some particular color). Colored voxels are also called
+"surface voxels", because to be visible they must be exposed to air on at
+least one side, that is, they represent the "surface" of the object.
 ## File format
 
 #### Spawning
@@ -31,46 +43,72 @@ In this version of the file format, spawn locations are implicit.
 * Green spawns in the region from `(384,128)` to `(512,384)`
 
 #### Gross file structure
-The file is described here as a binary file of bytes (so there are no endianness issues).
+The file is described here as a binary file of bytes (so there are no
+endianness issues).
 
-The file contains no header. The only way to detect that a file is an AoS map of type version 1 is to check the first 4 bytes and see if they are a legitimate span descriptor (see below).
+The file contains no header. The only way to detect that a file is an AoS
+map of type version 1 is to check the first 4 bytes and see if they are a
+legitimate span descriptor (see below).
 
-The file stores the column data for each of the 2D map squares. These are stored left-to-right, top-to-bottom; the first column stored is `(0,0)`, the 512th column stored is `(511,0)`, and the 513th column stored is `(0,1)`.
+The file stores the column data for each of the 2D map squares. These are
+stored left-to-right, top-to-bottom; the first column stored is `(0,0)`,
+the 512th column stored is `(511,0)`, and the 513th column stored is `(0,1)`.
 
 #### Column data
-Each column consists of a variable number of "spans", where each span contains several runs of voxel data. The spans are encoded using explicit positions rather than lengths; we will refer to these positions as "heights". Heights are measured starting from z=0, which is the highest position in the sky, to z=63, which is the lowest position (and must always be solid--it behaves as water). Blocks at z=62 which are solid are indestructible; they represent the lowest level of non-water ground.
+Each column consists of a variable number of "spans", where each span contains
+several runs of voxel data. The spans are encoded using explicit positions
+rather than lengths; we will refer to these positions as "heights". Heights
+are measured starting from z=0, which is the highest position in the sky,
+to z=63, which is the lowest position (and must always be solid--it behaves
+as water). Blocks at z=62 which are solid are indestructible; they represent
+the lowest level of non-water ground.
 
 A span consists of the following runs of voxels in order:
 
 * 0 or more open voxels
-* 1 or more colored voxels (this document refers to these as the "top" colored run)
+* 1 or more colored voxels (this document refers to these as the "top"
+  colored run)
 * 0 or more solid voxels
-* 0 or more colored voxels (this document refers to these as the "bottom" colored run)
+* 0 or more colored voxels (this document refers to these as the "bottom"
+  colored run)
 
-A single column consists of repetitions of this span format. The last span in each column is special, and ends with solid voxels extending down to z=63.
+A single column consists of repetitions of this span format. The last span in
+each column is special, and ends with solid voxels extending down to z=63.
 
-(Note the straightforward rationale for this encoding: between any open voxel and invisible solid voxel, there must be a colored voxel. In a normal map, the ground is solid and the sky is air, so when encoding from the sky down, it makes sense to start with a run of air and end with a run of solid.)
+(Note the straightforward rationale for this encoding: between any open voxel
+and invisible solid voxel, there must be a colored voxel. In a normal map, the
+ground is solid and the sky is air, so when encoding from the sky down, it
+makes sense to start with a run of air and end with a run of solid.)
 
 Spans are stored sorted from top to bottom *(from z=0 to z=63)*.
 
 Each span is stored as the following sequence of bytes:
 
-| byte offset | name | meaning                                                                      |
-| ----------: | :--: | ---------------------------------------------------------------------------- |
-| `0`           | N    | length of span data (`N*4` bytes including span header)                        |
-| `1`           | S    | starting height of top colored run                                           |
-| `2`           | E    | ending height of top colored run (length is `E-S+1`)                           |
-| `3`           | A    | starting height of air run (first span ignores value and assumes A=0)        |
-| `4 + i*4`     | b    | blue color for colored voxel #i                                              |
-| `5 + i*4`     | g    | green color for colored voxel #i                                             |
-| `6 + i*4`     | r    | red color for colored voxel #i                                               |
-| `7 + i*4`     | a    | alpha channel for colored voxel #i, actually used for shading in unknown way |
+| byte offset   | name | meaning                                                               |
+| ------------- | :--: | --------------------------------------------------------------------- |
+| `0`           | N    | length of span data (`N*4` bytes including span header)               |
+| `1`           | S    | starting height of top colored run                                    |
+| `2`           | E    | ending height of top colored run (length is `E-S+1`)                  |
+| `3`           | A    | starting height of air run (first span ignores value and assumes A=0) |
+| `4 + i*4`     | b    | blue channel for colored voxel #i                                     |
+| `5 + i*4`     | g    | green channel                                                         |
+| `6 + i*4`     | r    | red channel                                                           |
+| `7 + i*4`     | a    | shadow                                                                |
 
-Colors of both the top run and bottom run are stored in the array. i goes from 0 to N-1, first encoding the top colors, and then encoding the bottom colors. The voxel heights for the bottom colors are implied by the starting height of the air run of the next span; they appear just above the air.
+Colors of both the top run and bottom run are stored in the array. i goes from
+0 to N-1, first encoding the top colors, and then encoding the bottom colors.
+The voxel heights for the bottom colors are implied by the starting height of
+the air run of the next span; they appear just above the air.
 
-The next byte after the above list `(at 8+N*4)` is the first byte of the next span of the column. Thus the location of the air run of the next span is at `(8+N*4+3)`.
+The next byte after the above list `(at 8+N*4)` is the first byte of the next
+span of the column. Thus the location of the air run of the next span is
+at `(8+N*4+3)`.
 
-As a special case, an N value of 0 means this is the last span of the column. The last span contains air, a top-colored span, and all voxels below down to 63 are solid. The actual storage used by the span is determined by the number of top colors; in other words, it is `4*(1 + (E-S+1))`. Thus, that is the offset to the first span of the next column.
+As a special case, an N value of 0 means this is the last span of the column.
+The last span contains air, a top-colored span, and all voxels below down to
+63 are solid. The actual storage used by the span is determined by the number
+of top colors; in other words, it is `4*(1 + (E-S+1))`. Thus, that is the
+offset to the first span of the next column.
 
 We now summarize the interpretation of the lengths and positions of the runs.
 
@@ -88,9 +126,12 @@ Let M = A stored in *next* span, or 64 if the last span of the column
 | bottom | M-Z   | M-1   | Z           |
 
 ## Sample C/C++ code
-The following code examples use two arrays; `map[x][y][z]` stores whether a voxel is open or solid (counting colored voxels as solid), and the array `color[x][y][z]` stores the color of the voxel if it is a surface voxel.
+The following code examples use two arrays; `map[x][y][z]` stores whether a
+voxel is open or solid (counting colored voxels as solid), and the array
+`color[x][y][z]` stores the color of the voxel if it is a surface voxel.
 
-Note the map is stored as `map[x][y][z]`, which is reversed from the traditional C way of storing things.
+Note the map is stored as `map[x][y][z]`, which is reversed from the
+traditional C way of storing things.
 
 #### Reading a map
 
@@ -169,9 +210,11 @@ void load_map(uint8 *v, int len)
 ```
 
 #### Writing a map
-The following code outputs a map according to the surface voxel rule; it does not write out colors for voxels which are not surface voxels.
+The following code outputs a map according to the surface voxel rule; it does
+not write out colors for voxels which are not surface voxels.
 
-Note the map is stored as `map[x][y][z]`, which is reversed from the traditional C way of storing things.
+Note the map is stored as `map[x][y][z]`, which is reversed from the
+traditional C way of storing things.
 
 ```C
 int is_surface(int x, int y, int z)
@@ -288,10 +331,13 @@ void write_map(char *filename)
 ## Credits
 * [Ace of Spades](http://ace-spades.com) is by Ben Aksoy.
 
-* The Ace of Spades file format is an adaptation of the Voxlap VXL file format, by [Ken Silverman](http://advsys.net/ken).
+* The Ace of Spades file format is an adaptation of the Voxlap VXL file
+  format, by [Ken Silverman](http://advsys.net/ken).
 
-* The C code for reading a map provided above is a refactoring of the code from VXLFORM.TXT by Ken Silverman, refactored by Sean Barrett.
+* The C code for reading a map provided above is a refactoring of the code
+  from VXLFORM.TXT by Ken Silverman, refactored by Sean Barrett.
 
-* The C code for writing a map provided above and the textual description of the file format are by [Sean Barrett](http://silverspaceship.com).
+* The C code for writing a map provided above and the textual description of
+  the file format are by [Sean Barrett](http://silverspaceship.com).
 
 *This document is in the public domain. Please be polite when you change it.*

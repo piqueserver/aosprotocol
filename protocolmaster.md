@@ -1,53 +1,31 @@
 ## Connection
+The protocol uses [ENet](http://sauerbraten.org/enet/).
+Supply 31 as `enet_host_connect`'s data argument.
 
-The protocol is using [ENet](http://sauerbraten.org/enet/) for transfer.
-When you connect, you must send a version number as the initial data.
-
-| Number |
-| :----: |
-| 31     |
-
-Send your request to `master.buildandshoot.com` on port `32886`.
-
-## Packets
-
-There is only two kinds of packets, no packet id precedes the actual data.
-
-## Table of Contents
-* [Major update](#major-update)
-* [Count update](#count-update)
-
-## Data types
-
-Generally, all fields in the Protocol are Low Endian if not specified.
-
-The following shorthands are used in this document:
-
-| Shorthand    | details                                                 |
-| -----------: | ------------------------------------------------------- |
-| UByte        | Unsigned 8 bit number                                   |
-| UShort       | Unsigned 16 bit number                                  |
-| CP437 String | String encoded with CP437. `\0` terminated.             |
+A few masterlists are avaiable, connect on port 32886:
+<ul>
+<li>master.buildandshoot.com (<i>de facto</i>, legacy masterlist; recommended)
+<li>notaburner.mooo.com (newer one; recommended)
+<li>master1.aos.coffee (less-used one)
+<li>master2.aos.coffee (less-used one with more downtime)
+</ul>
 
 ## Major update
-*Client -> Server*
+Should be sent immediately upon connect, and upon map change.
+Player count resets to 0 when sent.
 
-Send on server startup or after the map was changed.
-Master server assumes player count is reset back to zero.
+UTF-8 strings are not prefixed by a `'\xff'` (unlike ingame strings),
+and end in a NUL. Their length is in bytes, including the NUL.
 
-| Field Name  | Field Type                                                 | Example        | Notes           |
-| ----------: | ---------------------------------------------------------- | -------------- | --------------- |
-| max players | UByte                                                      | `32`           |                 |
-| port        | UShort                                                     | `32887`        |                 |
-| name        | [CP437](http://en.wikipedia.org/wiki/Code_page_437) String | `Deuce's Wild` | *max. 31 bytes* |
-| game mode   | [CP437](http://en.wikipedia.org/wiki/Code_page_437) String | `ctf`          | *max. 7 bytes*  |
-| map         | [CP437](http://en.wikipedia.org/wiki/Code_page_437) String | `normandie`    | *max. 20 bytes* |
+| Max length |     Type |             |
+| ---------: | -------: | ----------- |
+|            |  uint8_t | max players |
+|            | uint16_t | port        |
+|         32 |  utf8str | name        |
+|          8 |  utf8str | game mode   |
+|         21 |  utf8str | map         |
 
 ## Count update
-*Client -> Server*
-
-Used to update the master when a player joined or left the server.
-
-| Field Name   | Field Type                                                 | Example        | Notes |
-| -----------: | ---------------------------------------------------------- | -------------- | ----- |
-| player count | UByte                                                      | `24`           |       |
+|    Type |                 |
+| ------: | --------------- |
+| uint8_t | current players |
