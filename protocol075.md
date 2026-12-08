@@ -26,6 +26,7 @@ The table below is the registry of the extension IDs registered so far.
 | 0x32 | [Flashlight](extensions/flashlight.md)               | A light a player carries, switched by the server, seen by all    |
 | 0x33 | [Daytime and Weather](extensions/daytime-weather.md) | The time of day and the weather, set by the server               |
 | 0x36 | [Edit Mode](extensions/edit-mode.md)                 | Lifts the client's building limits                               |
+| 0x3D | [High Z](extensions/high-z.md)                       | Building and destroying above the top of the map                 |
 | 0xc0 | [Player Limit](extensions/player-limit.md)           | Support for up to 255 players                                    |
 | 0xc1 | [Message Types](extensions/message-types.md)         | Additional message types such as warnings and statuses           |
 | 0xc2 | [Kick Reason](extensions/kick-reason.md)             | Repurposes the chat to send a disconnect reason text             |
