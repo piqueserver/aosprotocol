@@ -167,7 +167,8 @@ unused for a moment before it gives it to another entity.
 ## Effects
 
 An effect is how an entity appears or goes. It changes nothing else: an entity
-collides and is hit from the packet that creates it to the one that removes it.
+collides and is hit from the packet that creates it until it is removed or its
+lifetime runs out.
 
 Spawn effects:
 
